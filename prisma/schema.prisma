@@ -107,6 +107,7 @@ model Loan {
   guarantorInfo                  Json?
   comments                       String?
   interestRatePercentPerMonth    Float
+  repaymentMethod                RepaymentMethod    @default(BULLET)
   termInMonths                   Int
   termStartDate                  DateTime           @db.Date
   termEndDate                    DateTime           @db.Date
@@ -263,6 +264,16 @@ enum LoanStatus {
   DISBURSEMENT_FAILED
   ACTIVE
   CANCELLED
+}
+
+// How interest is charged over the life of a loan:
+//   BULLET            — interest on the full principal every month, principal
+//                       repaid in one final installment.
+//   DECLINING_BALANCE — equal monthly installments (annuity): interest only
+//                       on the balance that remains, the rest repays principal.
+enum RepaymentMethod {
+  BULLET
+  DECLINING_BALANCE
 }
 
 enum LoanSource {

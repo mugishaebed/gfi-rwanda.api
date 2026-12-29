@@ -181,6 +181,7 @@ export const LoanScalarFieldEnum = {
   guarantorInfo: 'guarantorInfo',
   comments: 'comments',
   interestRatePercentPerMonth: 'interestRatePercentPerMonth',
+  repaymentMethod: 'repaymentMethod',
   termInMonths: 'termInMonths',
   termStartDate: 'termStartDate',
   termEndDate: 'termEndDate',

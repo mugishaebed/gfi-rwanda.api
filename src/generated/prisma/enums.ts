@@ -58,6 +58,14 @@ export const LoanStatus = {
 export type LoanStatus = (typeof LoanStatus)[keyof typeof LoanStatus]
 
 
+export const RepaymentMethod = {
+  BULLET: 'BULLET',
+  DECLINING_BALANCE: 'DECLINING_BALANCE'
+} as const
+
+export type RepaymentMethod = (typeof RepaymentMethod)[keyof typeof RepaymentMethod]
+
+
 export const LoanSource = {
   CLIENT_ONLINE: 'CLIENT_ONLINE',
   STAFF_MANUAL: 'STAFF_MANUAL'

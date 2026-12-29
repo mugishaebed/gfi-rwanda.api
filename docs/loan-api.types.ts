@@ -103,10 +103,34 @@ export interface Paginated<T> {
   meta: PaginationMeta;
 }
 
+export type RepaymentMethod = 'BULLET' | 'DECLINING_BALANCE';
+
 export interface RepaymentScheduleItem {
   installmentNo: number;
   dueDate: string; // YYYY-MM-DD
   amount: number;
+  // Present on server-generated (declining balance) schedules:
+  openingBalance?: number;
+  principal?: number;
+  interest?: number;
+}
+
+// POST /loans/schedule-preview
+export interface SchedulePreviewRequest {
+  repaymentMethod: RepaymentMethod;
+  amount: number;
+  interestRatePercentPerMonth: number;
+  termInMonths: number;
+  termStartDate: string; // YYYY-MM-DD
+  paymentDayOfMonth: number;
+}
+
+export interface SchedulePreviewResponse {
+  method: RepaymentMethod;
+  schedule: Required<RepaymentScheduleItem>[];
+  totalPrincipal: number;
+  totalInterest: number;
+  totalPayable: number;
 }
 
 export interface RepaymentTerms {
@@ -159,6 +183,8 @@ export interface CreateManualLoanRequest {
   /** Required for manual loans. */
   sector: LoanSector;
   interestRatePercentPerMonth: number;
+  /** Defaults to BULLET. DECLINING_BALANCE: the server generates the schedule. */
+  repaymentMethod?: RepaymentMethod;
   termInMonths: number;
   termStartDate: string; // YYYY-MM-DD
   termEndDate: string; // YYYY-MM-DD
@@ -245,6 +271,7 @@ export interface StaffLoan {
   sector: LoanSector | null;
 
   interestRatePercentPerMonth: number;
+  repaymentMethod: RepaymentMethod;
   termInMonths: number;
   termStartDate: string;
   termEndDate: string;

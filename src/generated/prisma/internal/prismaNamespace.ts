@@ -1368,6 +1368,7 @@ export const LoanScalarFieldEnum = {
   guarantorInfo: 'guarantorInfo',
   comments: 'comments',
   interestRatePercentPerMonth: 'interestRatePercentPerMonth',
+  repaymentMethod: 'repaymentMethod',
   termInMonths: 'termInMonths',
   termStartDate: 'termStartDate',
   termEndDate: 'termEndDate',
@@ -1675,6 +1676,20 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
+ * Reference to a field of type 'RepaymentMethod'
+ */
+export type EnumRepaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RepaymentMethod'>
+    
+
+
+/**
+ * Reference to a field of type 'RepaymentMethod[]'
+ */
+export type ListEnumRepaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RepaymentMethod[]'>
     
 
 

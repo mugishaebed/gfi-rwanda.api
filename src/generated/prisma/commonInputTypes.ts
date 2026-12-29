@@ -315,6 +315,13 @@ export type JsonNullableFilterBase<$PrismaModel = never> = {
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
 }
 
+export type EnumRepaymentMethodFilter<$PrismaModel = never> = {
+  equals?: $Enums.RepaymentMethod | Prisma.EnumRepaymentMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.RepaymentMethod[] | Prisma.ListEnumRepaymentMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RepaymentMethod[] | Prisma.ListEnumRepaymentMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRepaymentMethodFilter<$PrismaModel> | $Enums.RepaymentMethod
+}
+
 export type IntFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
@@ -406,6 +413,16 @@ export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedJsonNullableFilter<$PrismaModel>
   _max?: Prisma.NestedJsonNullableFilter<$PrismaModel>
+}
+
+export type EnumRepaymentMethodWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RepaymentMethod | Prisma.EnumRepaymentMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.RepaymentMethod[] | Prisma.ListEnumRepaymentMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RepaymentMethod[] | Prisma.ListEnumRepaymentMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRepaymentMethodWithAggregatesFilter<$PrismaModel> | $Enums.RepaymentMethod
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRepaymentMethodFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRepaymentMethodFilter<$PrismaModel>
 }
 
 export type IntWithAggregatesFilter<$PrismaModel = never> = {
@@ -838,6 +855,13 @@ export type NestedFloatFilter<$PrismaModel = never> = {
   not?: Prisma.NestedFloatFilter<$PrismaModel> | number
 }
 
+export type NestedEnumRepaymentMethodFilter<$PrismaModel = never> = {
+  equals?: $Enums.RepaymentMethod | Prisma.EnumRepaymentMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.RepaymentMethod[] | Prisma.ListEnumRepaymentMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RepaymentMethod[] | Prisma.ListEnumRepaymentMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRepaymentMethodFilter<$PrismaModel> | $Enums.RepaymentMethod
+}
+
 export type NestedEnumDisbursementMethodFilter<$PrismaModel = never> = {
   equals?: $Enums.DisbursementMethod | Prisma.EnumDisbursementMethodFieldRefInput<$PrismaModel>
   in?: $Enums.DisbursementMethod[] | Prisma.ListEnumDisbursementMethodFieldRefInput<$PrismaModel>
@@ -915,6 +939,16 @@ export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
   gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type NestedEnumRepaymentMethodWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RepaymentMethod | Prisma.EnumRepaymentMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.RepaymentMethod[] | Prisma.ListEnumRepaymentMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RepaymentMethod[] | Prisma.ListEnumRepaymentMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRepaymentMethodWithAggregatesFilter<$PrismaModel> | $Enums.RepaymentMethod
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRepaymentMethodFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRepaymentMethodFilter<$PrismaModel>
 }
 
 export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {

@@ -15,6 +15,7 @@ import {
   LoanSector,
   LoanSource,
   LoanStatus,
+  RepaymentMethod,
   RepaymentStatus,
   UserRole,
 } from '../generated/prisma/enums';
@@ -32,6 +33,8 @@ import { CreateLoanDto } from './dto/create-loan.dto';
 import { UpdateLoanDto } from './dto/update-loan.dto';
 import { formatLoanNumber, withLoanNumber } from './loan-number';
 import { ReviewLoanDto } from './dto/review-loan.dto';
+import { SchedulePreviewDto } from './dto/schedule-preview.dto';
+import { generateRepaymentSchedule } from './repayment-schedule';
 
 const CLIENT_LOAN_PURPOSE = 'Quick loan application';
 const CLIENT_LOAN_INTEREST_RATE_PERCENT_PER_MONTH = 10;
@@ -364,6 +367,7 @@ export class LoansService {
         : null,
       periodMonths: loan.termInMonths,
       interestRate: loan.interestRatePercentPerMonth,
+      repaymentMethod: loan.repaymentMethod,
       totalInterestToBeEarned: loan.totalInterestExpected,
       interestReceived: loan.totalInterestReceived,
       principalRecovered: loan.totalPrincipalRecovered,
@@ -538,6 +542,31 @@ export class LoansService {
     return this.attachLoanDocuments(await this.findLoanForReviewResponse(id));
   }
 
+  // Local-development escape hatch for the separation-of-duties rule, so one
+  // person holding both roles can take a loan through the whole flow. Only
+  // honoured when NODE_ENV is exactly 'development'; never in production.
+  private async isSelfApprovalAllowed(userId: string): Promise<boolean> {
+    if (process.env.NODE_ENV !== 'development') return false;
+
+    const allowed = (process.env.SELF_APPROVAL_ALLOWED_EMAILS ?? '')
+      .split(',')
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean);
+    if (allowed.length === 0) return false;
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true },
+    });
+    const isAllowed = !!user && allowed.includes(user.email.toLowerCase());
+    if (isAllowed) {
+      this.logger.warn(
+        `Separation-of-duties check bypassed for ${user.email} (development only)`,
+      );
+    }
+    return isAllowed;
+  }
+
   async approveLoanByGeneralManager(
     id: string,
     review: ReviewLoanDto,
@@ -545,7 +574,17 @@ export class LoansService {
   ) {
     const existingLoan = await this.prisma.loan.findUnique({
       where: { id },
-      select: { userId: true },
+      select: {
+        userId: true,
+        source: true,
+        amount: true,
+        repaymentMethod: true,
+        interestRatePercentPerMonth: true,
+        termInMonths: true,
+        termStartDate: true,
+        paymentDayOfMonth: true,
+        repaymentTerms: true,
+      },
     });
 
     if (!existingLoan) {
@@ -554,17 +593,33 @@ export class LoansService {
 
     // Separation of duties: the GM approving cannot be the person who
     // originated the loan (the manual creator, or the officer who reviewed it).
-    if (existingLoan.userId && existingLoan.userId === reviewedByUserId) {
+    if (
+      existingLoan.userId &&
+      existingLoan.userId === reviewedByUserId &&
+      !(await this.isSelfApprovalAllowed(reviewedByUserId))
+    ) {
       throw new BadRequestException(
         'The general manager approving a loan must be different from the loan officer who originated it',
       );
     }
+
+    // Declining balance schedules are rebuilt on the amount actually disbursed,
+    // before the contract is generated so the signed schedule matches the book.
+    const regeneratedTerms =
+      existingLoan.source === LoanSource.STAFF_MANUAL &&
+      existingLoan.repaymentMethod === RepaymentMethod.DECLINING_BALANCE
+        ? this.buildDecliningBalanceFields(
+            existingLoan,
+            review.disbursedAmount ?? existingLoan.amount,
+          )
+        : undefined;
 
     await this.transitionLoanStatus({
       loanId: id,
       toStatus: LoanStatus.APPROVED,
       changedBy: reviewedByUserId,
       note: review.note,
+      data: regeneratedTerms,
     });
 
     const loan = await this.findLoanForReviewResponse(id);
@@ -679,6 +734,14 @@ export class LoansService {
           disbursedAmount - principalRepaid,
           0,
         );
+
+        // Keep a declining balance schedule in step with what was disbursed.
+        if (loan.repaymentMethod === RepaymentMethod.DECLINING_BALANCE) {
+          Object.assign(
+            outstandingUpdate,
+            this.buildDecliningBalanceFields(loan, disbursedAmount),
+          );
+        }
       }
 
       await tx.loanStatusLog.create({
@@ -905,6 +968,23 @@ export class LoansService {
       throw new NotFoundException('Client not found');
     }
 
+    const repaymentMethod = data.repaymentMethod ?? RepaymentMethod.BULLET;
+    // Declining balance: the server owns the schedule and everything derived
+    // from it. Bullet keeps the schedule exactly as submitted.
+    const generatedTerms =
+      repaymentMethod === RepaymentMethod.DECLINING_BALANCE
+        ? this.buildDecliningBalanceFields(
+            {
+              interestRatePercentPerMonth: data.interestRatePercentPerMonth,
+              termInMonths: data.termInMonths,
+              termStartDate: data.termStartDate,
+              paymentDayOfMonth: data.paymentDayOfMonth,
+              repaymentTerms: data.repaymentTerms,
+            },
+            data.amount,
+          )
+        : undefined;
+
     const loanId = randomUUID();
     const preparedDocuments = await this.documentsService.prepareDocuments({
       ownerType: DocumentOwnerType.LOAN,
@@ -949,6 +1029,8 @@ export class LoansService {
               | undefined,
             comments: data.comments,
             totalInterestExpected: this.computeExpectedInterest(data),
+            repaymentMethod,
+            ...(generatedTerms ?? {}),
             source: LoanSource.STAFF_MANUAL,
             sector: data.sector,
             status: initialStatus,
@@ -1633,6 +1715,65 @@ export class LoansService {
     return Math.round(amount);
   }
 
+  /** Repayment schedule preview for the create-loan form (nothing is saved). */
+  previewRepaymentSchedule(dto: SchedulePreviewDto) {
+    return generateRepaymentSchedule({
+      method: dto.repaymentMethod,
+      amount: dto.amount,
+      interestRatePercentPerMonth: dto.interestRatePercentPerMonth,
+      termInMonths: dto.termInMonths,
+      termStartDate: dto.termStartDate,
+      paymentDayOfMonth: dto.paymentDayOfMonth,
+    });
+  }
+
+  /**
+   * Loan fields derived from a generated declining balance schedule on
+   * `principal`: the schedule itself (kept in repaymentTerms, the shape the
+   * rest of the app already reads), installment summary fields and the total
+   * interest expected. `repaymentAmountPerMonth` holds the installment, which
+   * is the same every month (the last can differ by a few francs of rounding).
+   */
+  private buildDecliningBalanceFields(
+    loan: {
+      interestRatePercentPerMonth: number;
+      termInMonths: number;
+      termStartDate: Date;
+      paymentDayOfMonth: number;
+      repaymentTerms: unknown;
+    },
+    principal: number,
+  ) {
+    const generated = generateRepaymentSchedule({
+      method: RepaymentMethod.DECLINING_BALANCE,
+      amount: principal,
+      interestRatePercentPerMonth: loan.interestRatePercentPerMonth,
+      termInMonths: loan.termInMonths,
+      termStartDate: loan.termStartDate,
+      paymentDayOfMonth: loan.paymentDayOfMonth,
+    });
+    const previousTerms =
+      loan.repaymentTerms && typeof loan.repaymentTerms === 'object'
+        ? (loan.repaymentTerms as { currency?: string })
+        : {};
+    const firstInstallment = generated.schedule[0].amount;
+
+    return {
+      repaymentTerms: {
+        currency: previousTerms.currency ?? 'RWF',
+        installmentsCount: loan.termInMonths,
+        amountPerInstallment: firstInstallment,
+        periodMonths: loan.termInMonths,
+        paymentDayOfMonth: loan.paymentDayOfMonth,
+        schedule: generated.schedule,
+      } as unknown as Prisma.InputJsonValue,
+      repaymentInstallmentsCount: loan.termInMonths,
+      repaymentAmountPerMonth: firstInstallment,
+      repaymentPeriodMonths: loan.termInMonths,
+      totalInterestExpected: generated.totalInterest,
+    };
+  }
+
   /**
    * Total interest expected over the life of the loan. Every franc scheduled
    * above the principal is interest, so this holds for uneven/balloon schedules
@@ -1760,6 +1901,8 @@ export class LoansService {
     earlyRepaymentFeePercent: number;
     defaultPenaltyFeePercentPerDay: number;
     spouseName: string | null;
+    repaymentMethod?: RepaymentMethod;
+    repaymentTerms?: Prisma.JsonValue;
     client: {
       email: string;
       phoneNumber: string;
@@ -2054,18 +2197,35 @@ export class LoansService {
       });
 
       sectionHeading('IV', 'REPAYMENT');
-      writeLine(
-        `a.  The loan shall be repaid by the client in ${loan.repaymentInstallmentsCount} installments of`,
-        { indent: 15, gap: 4 },
-      );
-      bullet(
-        `${this.formatMoney(loan.repaymentAmountPerMonth)} RWF (Each Month)`,
-        40,
-      );
-      writeLine(
-        `b.  The payment will be made on every month's ${loan.paymentDayOfMonth ? this.toOrdinal(loan.paymentDayOfMonth) : 'N/A'} day for the period of ${loan.repaymentPeriodMonths} Months.`,
-        { indent: 15, gap: 5 },
-      );
+      if (loan.repaymentMethod === RepaymentMethod.DECLINING_BALANCE) {
+        writeLine(
+          `a.  The loan shall be repaid by the client in ${loan.repaymentInstallmentsCount} equal monthly installments on a declining balance basis: interest is charged only on the principal that remains outstanding, and the rest of each installment repays principal.`,
+          { indent: 15, gap: 4 },
+        );
+        writeLine(
+          `b.  The payment will be made on every month's ${loan.paymentDayOfMonth ? this.toOrdinal(loan.paymentDayOfMonth) : 'N/A'} day according to the schedule below:`,
+          { indent: 15, gap: 4 },
+        );
+        for (const row of this.getContractScheduleRows(loan.repaymentTerms)) {
+          bullet(
+            `${row.installmentNo}. ${row.dueDate}: principal ${this.formatMoney(row.principal)} + interest ${this.formatMoney(row.interest)} = ${this.formatMoney(row.amount)} RWF`,
+            40,
+          );
+        }
+      } else {
+        writeLine(
+          `a.  The loan shall be repaid by the client in ${loan.repaymentInstallmentsCount} installments of`,
+          { indent: 15, gap: 4 },
+        );
+        bullet(
+          `${this.formatMoney(loan.repaymentAmountPerMonth)} RWF (Each Month)`,
+          40,
+        );
+        writeLine(
+          `b.  The payment will be made on every month's ${loan.paymentDayOfMonth ? this.toOrdinal(loan.paymentDayOfMonth) : 'N/A'} day for the period of ${loan.repaymentPeriodMonths} Months.`,
+          { indent: 15, gap: 5 },
+        );
+      }
 
       sectionHeading('V', 'EARLY REPAYMENT:');
       writeLine(
@@ -2192,6 +2352,8 @@ export class LoansService {
     earlyRepaymentFeePercent: number;
     defaultPenaltyFeePercentPerDay: number;
     spouseName: string | null;
+    repaymentMethod?: RepaymentMethod;
+    repaymentTerms?: Prisma.JsonValue;
     client: {
       email: string;
       phoneNumber: string;
@@ -2485,18 +2647,35 @@ export class LoansService {
       });
 
       sectionHeading('IV', 'KWISHYURWA');
-      writeLine(
-        `a. Inguzanyo izishyurwa n’ugurijwe mu bice ${loan.repaymentInstallmentsCount} bigabanyijwe:`,
-        { indent: 15, gap: 4 },
-      );
-      bullet(
-        `${this.formatMoney(loan.repaymentAmountPerMonth)} RWF (Buri kwezi)`,
-        40,
-      );
-      writeLine(
-        `b. Ubwishyu buzakorwa buri kwezi tariki ${loan.paymentDayOfMonth ? this.toOrdinal(loan.paymentDayOfMonth) : 'N/A'} mugihe cy'amezi ${loan.repaymentPeriodMonths}.`,
-        { indent: 15, gap: 5 },
-      );
+      if (loan.repaymentMethod === RepaymentMethod.DECLINING_BALANCE) {
+        writeLine(
+          `a. Inguzanyo izishyurwa n’ugurijwe mu bice ${loan.repaymentInstallmentsCount} bingana bya buri kwezi: inyungu ibarwa gusa ku nguzanyo fatizo isigaye itarishyurwa, naho asigaye kuri buri gice yishyura inguzanyo fatizo.`,
+          { indent: 15, gap: 4 },
+        );
+        writeLine(
+          `b. Ubwishyu buzakorwa buri kwezi tariki ${loan.paymentDayOfMonth ? this.toOrdinal(loan.paymentDayOfMonth) : 'N/A'} hakurikijwe ingengabihe ikurikira:`,
+          { indent: 15, gap: 4 },
+        );
+        for (const row of this.getContractScheduleRows(loan.repaymentTerms)) {
+          bullet(
+            `${row.installmentNo}. ${row.dueDate}: inguzanyo fatizo ${this.formatMoney(row.principal)} + inyungu ${this.formatMoney(row.interest)} = ${this.formatMoney(row.amount)} RWF`,
+            40,
+          );
+        }
+      } else {
+        writeLine(
+          `a. Inguzanyo izishyurwa n’ugurijwe mu bice ${loan.repaymentInstallmentsCount} bigabanyijwe:`,
+          { indent: 15, gap: 4 },
+        );
+        bullet(
+          `${this.formatMoney(loan.repaymentAmountPerMonth)} RWF (Buri kwezi)`,
+          40,
+        );
+        writeLine(
+          `b. Ubwishyu buzakorwa buri kwezi tariki ${loan.paymentDayOfMonth ? this.toOrdinal(loan.paymentDayOfMonth) : 'N/A'} mugihe cy'amezi ${loan.repaymentPeriodMonths}.`,
+          { indent: 15, gap: 5 },
+        );
+      }
 
       sectionHeading('V', `KWISHYURA MBERE Y'IGIHE`);
       writeLine(
@@ -2596,6 +2775,32 @@ export class LoansService {
 
       doc.end();
     });
+  }
+
+  /** Schedule rows with their principal/interest breakdown, for the contract. */
+  private getContractScheduleRows(
+    repaymentTerms: Prisma.JsonValue | undefined,
+  ) {
+    const schedule =
+      (
+        repaymentTerms as {
+          schedule?: Array<{
+            installmentNo?: number;
+            dueDate: string;
+            amount: number;
+            principal?: number;
+            interest?: number;
+          }>;
+        } | null
+      )?.schedule ?? [];
+
+    return schedule.map((item, index) => ({
+      installmentNo: item.installmentNo ?? index + 1,
+      dueDate: item.dueDate,
+      principal: item.principal ?? 0,
+      interest: item.interest ?? 0,
+      amount: item.amount,
+    }));
   }
 
   private formatDateOnly(date: Date) {

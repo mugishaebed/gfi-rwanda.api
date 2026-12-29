@@ -14,9 +14,13 @@ import {
   IsUUID,
   Max,
   Min,
+  Validate,
   ValidateNested,
+  ValidationArguments,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
 } from 'class-validator';
-import { LoanSector } from '../../generated/prisma/enums';
+import { LoanSector, RepaymentMethod } from '../../generated/prisma/enums';
 import {
   ParseDate,
   ParseJson,
@@ -24,6 +28,30 @@ import {
   ParseNumber,
   ParseStringArray,
 } from '../../common/dto-transforms';
+
+/** The one collateral type that may be recorded with no estimated value. */
+export const COLLATERAL_TYPE_OTHER_SECURITIES =
+  'Other securities offered by the bank';
+
+/**
+ * Collateral must have a positive estimated value, except "Other securities
+ * offered by the bank", which may be 0.
+ */
+@ValidatorConstraint({ name: 'collateralValueForType' })
+class CollateralValueForType implements ValidatorConstraintInterface {
+  validate(value: unknown, args: ValidationArguments) {
+    const { collateralType } = args.object as { collateralType?: unknown };
+    if (typeof value !== 'number') return true; // @IsNumber reports this
+    return (
+      value > 0 ||
+      (value === 0 && collateralType === COLLATERAL_TYPE_OTHER_SECURITIES)
+    );
+  }
+
+  defaultMessage() {
+    return `collateralEstimatedValue must be greater than 0, unless collateralType is "${COLLATERAL_TYPE_OTHER_SECURITIES}"`;
+  }
+}
 
 class RepaymentScheduleItemDto {
   @ApiProperty({
@@ -50,6 +78,25 @@ class RepaymentScheduleItemDto {
   @IsNumber()
   @Min(0.01)
   amount!: number;
+
+  // Breakdown columns present on generated (declining balance) schedules.
+  @ApiPropertyOptional({ example: 1000000 })
+  @IsOptional()
+  @ParseNumber()
+  @IsNumber()
+  openingBalance?: number;
+
+  @ApiPropertyOptional({ example: 250000 })
+  @IsOptional()
+  @ParseNumber()
+  @IsNumber()
+  principal?: number;
+
+  @ApiPropertyOptional({ example: 50000 })
+  @IsOptional()
+  @ParseNumber()
+  @IsNumber()
+  interest?: number;
 }
 
 class RepaymentTermsDto {
@@ -144,6 +191,16 @@ export class CreateLoanDto {
   @Min(0)
   interestRatePercentPerMonth!: number;
 
+  @ApiPropertyOptional({
+    enum: RepaymentMethod,
+    default: RepaymentMethod.BULLET,
+    description:
+      'BULLET: interest on the full principal each month, principal repaid at the end (schedule as submitted). DECLINING_BALANCE: equal monthly installments (annuity), interest on the remaining balance; the server generates the schedule and ignores the submitted one.',
+  })
+  @IsOptional()
+  @IsEnum(RepaymentMethod)
+  repaymentMethod?: RepaymentMethod;
+
   @ApiProperty({
     example: 12,
     description: 'Loan term in months.',
@@ -189,11 +246,12 @@ export class CreateLoanDto {
 
   @ApiProperty({
     example: 4500000,
-    description: 'Estimated collateral value.',
+    description: `Estimated collateral value. Greater than 0, except for "${COLLATERAL_TYPE_OTHER_SECURITIES}", which may be 0.`,
   })
   @ParseNumber()
   @IsNumber()
-  @Min(0.01)
+  @Min(0)
+  @Validate(CollateralValueForType)
   collateralEstimatedValue!: number;
 
   @ApiProperty({

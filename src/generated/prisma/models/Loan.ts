@@ -82,6 +82,7 @@ export type LoanMinAggregateOutputType = {
   purpose: string | null
   comments: string | null
   interestRatePercentPerMonth: number | null
+  repaymentMethod: $Enums.RepaymentMethod | null
   termInMonths: number | null
   termStartDate: Date | null
   termEndDate: Date | null
@@ -127,6 +128,7 @@ export type LoanMaxAggregateOutputType = {
   purpose: string | null
   comments: string | null
   interestRatePercentPerMonth: number | null
+  repaymentMethod: $Enums.RepaymentMethod | null
   termInMonths: number | null
   termStartDate: Date | null
   termEndDate: Date | null
@@ -174,6 +176,7 @@ export type LoanCountAggregateOutputType = {
   guarantorInfo: number
   comments: number
   interestRatePercentPerMonth: number
+  repaymentMethod: number
   termInMonths: number
   termStartDate: number
   termEndDate: number
@@ -267,6 +270,7 @@ export type LoanMinAggregateInputType = {
   purpose?: true
   comments?: true
   interestRatePercentPerMonth?: true
+  repaymentMethod?: true
   termInMonths?: true
   termStartDate?: true
   termEndDate?: true
@@ -312,6 +316,7 @@ export type LoanMaxAggregateInputType = {
   purpose?: true
   comments?: true
   interestRatePercentPerMonth?: true
+  repaymentMethod?: true
   termInMonths?: true
   termStartDate?: true
   termEndDate?: true
@@ -359,6 +364,7 @@ export type LoanCountAggregateInputType = {
   guarantorInfo?: true
   comments?: true
   interestRatePercentPerMonth?: true
+  repaymentMethod?: true
   termInMonths?: true
   termStartDate?: true
   termEndDate?: true
@@ -493,6 +499,7 @@ export type LoanGroupByOutputType = {
   guarantorInfo: runtime.JsonValue | null
   comments: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date
   termEndDate: Date
@@ -563,6 +570,7 @@ export type LoanWhereInput = {
   guarantorInfo?: Prisma.JsonNullableFilter<"Loan">
   comments?: Prisma.StringNullableFilter<"Loan"> | string | null
   interestRatePercentPerMonth?: Prisma.FloatFilter<"Loan"> | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFilter<"Loan"> | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFilter<"Loan"> | number
   termStartDate?: Prisma.DateTimeFilter<"Loan"> | Date | string
   termEndDate?: Prisma.DateTimeFilter<"Loan"> | Date | string
@@ -614,6 +622,7 @@ export type LoanOrderByWithRelationInput = {
   guarantorInfo?: Prisma.SortOrderInput | Prisma.SortOrder
   comments?: Prisma.SortOrderInput | Prisma.SortOrder
   interestRatePercentPerMonth?: Prisma.SortOrder
+  repaymentMethod?: Prisma.SortOrder
   termInMonths?: Prisma.SortOrder
   termStartDate?: Prisma.SortOrder
   termEndDate?: Prisma.SortOrder
@@ -669,6 +678,7 @@ export type LoanWhereUniqueInput = Prisma.AtLeast<{
   guarantorInfo?: Prisma.JsonNullableFilter<"Loan">
   comments?: Prisma.StringNullableFilter<"Loan"> | string | null
   interestRatePercentPerMonth?: Prisma.FloatFilter<"Loan"> | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFilter<"Loan"> | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFilter<"Loan"> | number
   termStartDate?: Prisma.DateTimeFilter<"Loan"> | Date | string
   termEndDate?: Prisma.DateTimeFilter<"Loan"> | Date | string
@@ -719,6 +729,7 @@ export type LoanOrderByWithAggregationInput = {
   guarantorInfo?: Prisma.SortOrderInput | Prisma.SortOrder
   comments?: Prisma.SortOrderInput | Prisma.SortOrder
   interestRatePercentPerMonth?: Prisma.SortOrder
+  repaymentMethod?: Prisma.SortOrder
   termInMonths?: Prisma.SortOrder
   termStartDate?: Prisma.SortOrder
   termEndDate?: Prisma.SortOrder
@@ -774,6 +785,7 @@ export type LoanScalarWhereWithAggregatesInput = {
   guarantorInfo?: Prisma.JsonNullableWithAggregatesFilter<"Loan">
   comments?: Prisma.StringNullableWithAggregatesFilter<"Loan"> | string | null
   interestRatePercentPerMonth?: Prisma.FloatWithAggregatesFilter<"Loan"> | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodWithAggregatesFilter<"Loan"> | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntWithAggregatesFilter<"Loan"> | number
   termStartDate?: Prisma.DateTimeWithAggregatesFilter<"Loan"> | Date | string
   termEndDate?: Prisma.DateTimeWithAggregatesFilter<"Loan"> | Date | string
@@ -820,6 +832,7 @@ export type LoanCreateInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod?: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date | string
   termEndDate: Date | string
@@ -870,6 +883,7 @@ export type LoanUncheckedCreateInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod?: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date | string
   termEndDate: Date | string
@@ -918,6 +932,7 @@ export type LoanUpdateInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -968,6 +983,7 @@ export type LoanUncheckedUpdateInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1017,6 +1033,7 @@ export type LoanCreateManyInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod?: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date | string
   termEndDate: Date | string
@@ -1063,6 +1080,7 @@ export type LoanUpdateManyMutationInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1109,6 +1127,7 @@ export type LoanUncheckedUpdateManyInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1166,6 +1185,7 @@ export type LoanCountOrderByAggregateInput = {
   guarantorInfo?: Prisma.SortOrder
   comments?: Prisma.SortOrder
   interestRatePercentPerMonth?: Prisma.SortOrder
+  repaymentMethod?: Prisma.SortOrder
   termInMonths?: Prisma.SortOrder
   termStartDate?: Prisma.SortOrder
   termEndDate?: Prisma.SortOrder
@@ -1234,6 +1254,7 @@ export type LoanMaxOrderByAggregateInput = {
   purpose?: Prisma.SortOrder
   comments?: Prisma.SortOrder
   interestRatePercentPerMonth?: Prisma.SortOrder
+  repaymentMethod?: Prisma.SortOrder
   termInMonths?: Prisma.SortOrder
   termStartDate?: Prisma.SortOrder
   termEndDate?: Prisma.SortOrder
@@ -1279,6 +1300,7 @@ export type LoanMinOrderByAggregateInput = {
   purpose?: Prisma.SortOrder
   comments?: Prisma.SortOrder
   interestRatePercentPerMonth?: Prisma.SortOrder
+  repaymentMethod?: Prisma.SortOrder
   termInMonths?: Prisma.SortOrder
   termStartDate?: Prisma.SortOrder
   termEndDate?: Prisma.SortOrder
@@ -1434,6 +1456,10 @@ export type FloatFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type EnumRepaymentMethodFieldUpdateOperationsInput = {
+  set?: $Enums.RepaymentMethod
+}
+
 export type IntFieldUpdateOperationsInput = {
   set?: number
   increment?: number
@@ -1505,6 +1531,7 @@ export type LoanCreateWithoutUserInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod?: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date | string
   termEndDate: Date | string
@@ -1554,6 +1581,7 @@ export type LoanUncheckedCreateWithoutUserInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod?: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date | string
   termEndDate: Date | string
@@ -1631,6 +1659,7 @@ export type LoanScalarWhereInput = {
   guarantorInfo?: Prisma.JsonNullableFilter<"Loan">
   comments?: Prisma.StringNullableFilter<"Loan"> | string | null
   interestRatePercentPerMonth?: Prisma.FloatFilter<"Loan"> | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFilter<"Loan"> | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFilter<"Loan"> | number
   termStartDate?: Prisma.DateTimeFilter<"Loan"> | Date | string
   termEndDate?: Prisma.DateTimeFilter<"Loan"> | Date | string
@@ -1677,6 +1706,7 @@ export type LoanCreateWithoutClientInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod?: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date | string
   termEndDate: Date | string
@@ -1725,6 +1755,7 @@ export type LoanUncheckedCreateWithoutClientInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod?: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date | string
   termEndDate: Date | string
@@ -1799,6 +1830,7 @@ export type LoanCreateWithoutStatusLogsInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod?: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date | string
   termEndDate: Date | string
@@ -1848,6 +1880,7 @@ export type LoanUncheckedCreateWithoutStatusLogsInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod?: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date | string
   termEndDate: Date | string
@@ -1911,6 +1944,7 @@ export type LoanUpdateWithoutStatusLogsInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1960,6 +1994,7 @@ export type LoanUncheckedUpdateWithoutStatusLogsInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2007,6 +2042,7 @@ export type LoanCreateWithoutRepaymentsInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod?: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date | string
   termEndDate: Date | string
@@ -2056,6 +2092,7 @@ export type LoanUncheckedCreateWithoutRepaymentsInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod?: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date | string
   termEndDate: Date | string
@@ -2119,6 +2156,7 @@ export type LoanUpdateWithoutRepaymentsInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2168,6 +2206,7 @@ export type LoanUncheckedUpdateWithoutRepaymentsInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2216,6 +2255,7 @@ export type LoanCreateManyUserInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod?: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date | string
   termEndDate: Date | string
@@ -2261,6 +2301,7 @@ export type LoanUpdateWithoutUserInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2310,6 +2351,7 @@ export type LoanUncheckedUpdateWithoutUserInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2358,6 +2400,7 @@ export type LoanUncheckedUpdateManyWithoutUserInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2403,6 +2446,7 @@ export type LoanCreateManyClientInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: string | null
   interestRatePercentPerMonth: number
+  repaymentMethod?: $Enums.RepaymentMethod
   termInMonths: number
   termStartDate: Date | string
   termEndDate: Date | string
@@ -2449,6 +2493,7 @@ export type LoanUpdateWithoutClientInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2497,6 +2542,7 @@ export type LoanUncheckedUpdateWithoutClientInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2545,6 +2591,7 @@ export type LoanUncheckedUpdateManyWithoutClientInput = {
   guarantorInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interestRatePercentPerMonth?: Prisma.FloatFieldUpdateOperationsInput | number
+  repaymentMethod?: Prisma.EnumRepaymentMethodFieldUpdateOperationsInput | $Enums.RepaymentMethod
   termInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   termStartDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   termEndDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2632,6 +2679,7 @@ export type LoanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   guarantorInfo?: boolean
   comments?: boolean
   interestRatePercentPerMonth?: boolean
+  repaymentMethod?: boolean
   termInMonths?: boolean
   termStartDate?: boolean
   termEndDate?: boolean
@@ -2684,6 +2732,7 @@ export type LoanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   guarantorInfo?: boolean
   comments?: boolean
   interestRatePercentPerMonth?: boolean
+  repaymentMethod?: boolean
   termInMonths?: boolean
   termStartDate?: boolean
   termEndDate?: boolean
@@ -2733,6 +2782,7 @@ export type LoanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   guarantorInfo?: boolean
   comments?: boolean
   interestRatePercentPerMonth?: boolean
+  repaymentMethod?: boolean
   termInMonths?: boolean
   termStartDate?: boolean
   termEndDate?: boolean
@@ -2782,6 +2832,7 @@ export type LoanSelectScalar = {
   guarantorInfo?: boolean
   comments?: boolean
   interestRatePercentPerMonth?: boolean
+  repaymentMethod?: boolean
   termInMonths?: boolean
   termStartDate?: boolean
   termEndDate?: boolean
@@ -2817,7 +2868,7 @@ export type LoanSelectScalar = {
   userId?: boolean
 }
 
-export type LoanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clientId" | "amount" | "currency" | "totalRepaidAmount" | "outstandingBalance" | "purpose" | "repaymentTerms" | "guarantorInfo" | "comments" | "interestRatePercentPerMonth" | "termInMonths" | "termStartDate" | "termEndDate" | "disbursementWithinDays" | "collateralType" | "collateralEstimatedValue" | "collateralLocation" | "repaymentInstallmentsCount" | "repaymentAmountPerMonth" | "repaymentPeriodMonths" | "paymentDayOfMonth" | "loanProcessingFeePercent" | "administrativeFeePercent" | "loanApplicationFeePercent" | "earlyRepaymentFeePercent" | "defaultPenaltyFeePercentPerDay" | "spouseName" | "termsAccepted" | "termsVersion" | "disbursementMethod" | "disbursementReference" | "disbursedAmount" | "disbursedAt" | "totalInterestExpected" | "totalInterestReceived" | "totalPrincipalRecovered" | "source" | "sector" | "status" | "activatedAt" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["loan"]>
+export type LoanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clientId" | "amount" | "currency" | "totalRepaidAmount" | "outstandingBalance" | "purpose" | "repaymentTerms" | "guarantorInfo" | "comments" | "interestRatePercentPerMonth" | "repaymentMethod" | "termInMonths" | "termStartDate" | "termEndDate" | "disbursementWithinDays" | "collateralType" | "collateralEstimatedValue" | "collateralLocation" | "repaymentInstallmentsCount" | "repaymentAmountPerMonth" | "repaymentPeriodMonths" | "paymentDayOfMonth" | "loanProcessingFeePercent" | "administrativeFeePercent" | "loanApplicationFeePercent" | "earlyRepaymentFeePercent" | "defaultPenaltyFeePercentPerDay" | "spouseName" | "termsAccepted" | "termsVersion" | "disbursementMethod" | "disbursementReference" | "disbursedAmount" | "disbursedAt" | "totalInterestExpected" | "totalInterestReceived" | "totalPrincipalRecovered" | "source" | "sector" | "status" | "activatedAt" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["loan"]>
 export type LoanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>
   user?: boolean | Prisma.Loan$userArgs<ExtArgs>
@@ -2854,6 +2905,7 @@ export type $LoanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     guarantorInfo: runtime.JsonValue | null
     comments: string | null
     interestRatePercentPerMonth: number
+    repaymentMethod: $Enums.RepaymentMethod
     termInMonths: number
     termStartDate: Date
     termEndDate: Date
@@ -3325,6 +3377,7 @@ export interface LoanFieldRefs {
   readonly guarantorInfo: Prisma.FieldRef<"Loan", 'Json'>
   readonly comments: Prisma.FieldRef<"Loan", 'String'>
   readonly interestRatePercentPerMonth: Prisma.FieldRef<"Loan", 'Float'>
+  readonly repaymentMethod: Prisma.FieldRef<"Loan", 'RepaymentMethod'>
   readonly termInMonths: Prisma.FieldRef<"Loan", 'Int'>
   readonly termStartDate: Prisma.FieldRef<"Loan", 'DateTime'>
   readonly termEndDate: Prisma.FieldRef<"Loan", 'DateTime'>

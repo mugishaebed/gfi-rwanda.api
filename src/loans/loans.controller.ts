@@ -32,6 +32,7 @@ import { ClientLoanRequestDto } from './dto/client-loan-request.dto';
 import { CreateLoanDto } from './dto/create-loan.dto';
 import { UpdateLoanDto } from './dto/update-loan.dto';
 import { ReviewLoanDto } from './dto/review-loan.dto';
+import { SchedulePreviewDto } from './dto/schedule-preview.dto';
 import { createDocumentUploadOptions } from '../documents/document-upload';
 
 type AuthenticatedRequest = {
@@ -177,6 +178,16 @@ export class LoansController {
       req.user.userId,
       files,
     );
+  }
+
+  @Roles('LOAN_OFFICER', 'GENERAL_MANAGER')
+  @Post('schedule-preview')
+  @ApiOperation({
+    summary:
+      'Preview the repayment schedule for a loan (bullet or declining balance) without saving anything',
+  })
+  previewSchedule(@Body() dto: SchedulePreviewDto) {
+    return this.loansService.previewRepaymentSchedule(dto);
   }
 
   @Roles('LOAN_OFFICER')

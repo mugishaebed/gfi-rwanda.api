@@ -382,6 +382,26 @@ describe('RepaymentsService', () => {
     });
   });
 
+  it('filters repayment listing by loan, newest recorded first', async () => {
+    prisma.repayment.findMany.mockResolvedValue([]);
+    prisma.repayment.count.mockResolvedValue(0);
+    documentsService.attachDocuments.mockImplementation((_, repayments) =>
+      Promise.resolve(repayments),
+    );
+
+    await service.findAll(1, 10, undefined, undefined, 'loan-1');
+
+    expect(prisma.repayment.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { loanId: 'loan-1' },
+        orderBy: [{ createdAt: 'desc' }],
+      }),
+    );
+    expect(prisma.repayment.count).toHaveBeenCalledWith({
+      where: { loanId: 'loan-1' },
+    });
+  });
+
   it('filters repayment listing by status and source', async () => {
     const createdAt = new Date('2026-05-14T08:00:00.000Z');
     const repayment = {
@@ -468,6 +488,12 @@ describe('RepaymentsService', () => {
         source: RepaymentSource.CLIENT_ONLINE,
       },
     });
+    // Pending: oldest payment first, so splits are approved in order.
+    expect(prisma.repayment.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        orderBy: [{ paymentDate: 'asc' }, { createdAt: 'asc' }],
+      }),
+    );
     expect(documentsService.attachDocuments).toHaveBeenCalledWith(
       DocumentOwnerType.REPAYMENT,
       expect.arrayContaining([

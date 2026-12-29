@@ -7,6 +7,7 @@ import {
   ParseEnumPipe,
   ParseFloatPipe,
   ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -74,6 +75,12 @@ export class RepaymentsController {
     enum: RepaymentSource,
     description: 'Optional repayment source filter.',
   })
+  @ApiQuery({
+    name: 'loanId',
+    required: false,
+    description:
+      'Optional loan filter. With status=PENDING the list is ordered by payment date, oldest first.',
+  })
   findAll(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
@@ -81,8 +88,9 @@ export class RepaymentsController {
     status?: RepaymentStatus,
     @Query('source', new ParseEnumPipe(RepaymentSource, { optional: true }))
     source?: RepaymentSource,
+    @Query('loanId', new ParseUUIDPipe({ optional: true })) loanId?: string,
   ) {
-    return this.repaymentsService.findAll(page, limit, status, source);
+    return this.repaymentsService.findAll(page, limit, status, source, loanId);
   }
 
   @Roles('LOAN_OFFICER', 'GENERAL_MANAGER')

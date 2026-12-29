@@ -40,6 +40,7 @@ export class RepaymentsService {
     limit = 10,
     status?: RepaymentStatus,
     source?: RepaymentSource,
+    loanId?: string,
   ) {
     const safePage = Math.max(page, 1);
     const safeLimit = Math.min(Math.max(limit, 1), 100);
@@ -48,16 +49,23 @@ export class RepaymentsService {
     const where = {
       ...(status ? { status } : {}),
       ...(source ? { source } : {}),
+      ...(loanId ? { loanId } : {}),
     };
+
+    // The pending queue is worked oldest payment first: a repayment's
+    // interest/principal split depends on the balance after every earlier
+    // payment of its loan, so approving out of order gives wrong splits.
+    const orderBy: Prisma.RepaymentOrderByWithRelationInput[] =
+      status === RepaymentStatus.PENDING
+        ? [{ paymentDate: 'asc' }, { createdAt: 'asc' }]
+        : [{ createdAt: 'desc' }];
 
     const [repayments, total] = await Promise.all([
       this.prisma.repayment.findMany({
         where,
         skip,
         take: safeLimit,
-        orderBy: {
-          createdAt: 'desc',
-        },
+        orderBy,
         include: {
           loan: {
             select: {
